@@ -1,4 +1,4 @@
-# Nicholas Stafford — Drone Projects
+# Fullerton Drone Projects — Nicholas Stafford
 
 **Author: Nicholas Stafford** · built with Claude Code (Anthropic's AI coding assistant)
 © 2026 Nicholas Stafford. All rights reserved: shared for academic review — you may read the code and run the
@@ -14,7 +14,6 @@ Four projects, each in its own folder with its own guide. Windows 10/11.
 | [4 - Air65 AI Pilot](4%20-%20Air65%20AI%20Pilot) | An AI that flies a real BetaFPV Air65 tiny-whoop through its analog FPV video (laptop → Arduino → radio), plus a Webots simulator of it | Webots R2025a, then `1 - Watch the AI fly (simulator).bat` |
 
 **Tello Project Sim:** this folder is the source code (start at `CODE_GUIDE.md`). The one-click version — with its own
-Python and AI models bundled, nothing to install — is on the USB drive / zip ("3 - Tello Project Sim\START HORUS
-SKYWORKS.bat"). From source: Python 3.12+, `pip install -r requirements.txt`, then `python tello_master.py --sim`.
+Python and AI models bundled, nothing to install — is on the USB drive / zip ("3 - Tello Project Sim\START.bat"). From source: Python 3.12+, `pip install -r requirements.txt`, then `python tello_master.py --sim`.
 
 `READ ME FIRST.txt` is the same guide that comes with the USB copy.

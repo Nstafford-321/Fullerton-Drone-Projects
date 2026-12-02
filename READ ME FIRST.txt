@@ -37,7 +37,7 @@ Notes: ROADMAP.md (where the game is headed); test_game.py has the automated tes
 What: a desktop app that flies a DJI Tello EDU through gates on its own (computer vision), with a built-in
       simulator so it can be seen working without a drone.
 Run:  Nothing to install - it carries its own Python and AI models (that is why this zip is large).
-      1. Double-click  "3 - Tello Project Sim\START HORUS SKYWORKS.bat".
+      1. Double-click  "3 - Tello Project Sim\START.bat".
       2. MAIN MENU -> SIMULATOR -> RACE GO to watch the autonomous racer fly the gates.
          Keys: SPACE = kill motors, L = land, H = hover. The mouse works on every button.
 Read: "3 - Tello Project Sim\CODE\CODE_GUIDE.md" (what to read first) and CODE\README.md.
