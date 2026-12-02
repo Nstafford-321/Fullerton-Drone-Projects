@@ -1,0 +1,527 @@
+#VRML_SIM R2025a utf8
+# Author: Nicholas Stafford, built with Claude Code
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/Parquetry.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/Roughcast.proto"
+EXTERNPROTO "../protos/Air65.proto"
+EXTERNPROTO "../protos/WhoopGate.proto"
+
+WorldInfo {
+  info [
+    "Air65 Practice: an AI pilot on a laptop flies a BetaFPV Air65 tiny whoop through 6 gates in a 12 x 8 m room."
+    "Same setup as the real hardware: the laptop only gets the analog FPV video (5.8 GHz receiver -> USB, delayed and noisy)"
+    "and sends stick commands through the radio's trainer port; Betaflight (angle mode) flies the drone."
+    "Real-world physics: Earth gravity, sea-level air drag on a 24.5 g whoop, 1S battery sag, 1 ms physics step."
+  ]
+  title "Air65 Practice"
+  basicTimeStep 1
+  FPS 30
+  contactProperties [
+    ContactProperties {
+      material1 "whoop"
+      material2 "floor"
+      coulombFriction [
+        0.6
+      ]
+      bounce 0.3
+      softERP 0.2
+      softCFM 1e-05
+    }
+    ContactProperties {
+      material1 "whoop"
+      material2 "gate"
+      coulombFriction [
+        0.4
+      ]
+      bounce 0.4
+      softERP 0.2
+      softCFM 1e-05
+    }
+    ContactProperties {
+      material1 "whoop"
+      material2 "wall"
+      coulombFriction [
+        0.4
+      ]
+      bounce 0.4
+      softERP 0.2
+      softCFM 1e-05
+    }
+  ]
+}
+Viewpoint {
+  orientation 0 1 0 0.45
+  position 0.55 1.5 0.75
+  near 0.02
+  follow "Air65"
+  followType "Tracking Shot"
+  followSmoothness 0.2
+}
+Background {
+  skyColor [
+    0.05 0.05 0.06
+  ]
+}
+# --- Lighting: four ceiling fixtures plus a little bounce light ---
+DirectionalLight {
+  direction 0.2 0.3 -1
+  intensity 0.35
+  castShadows FALSE
+}
+PointLight {
+  location 3 2 2.7
+  intensity 0.55
+  castShadows FALSE
+}
+PointLight {
+  location 9 2 2.7
+  intensity 0.55
+  castShadows FALSE
+}
+PointLight {
+  location 3 6 2.7
+  intensity 0.55
+  castShadows FALSE
+}
+PointLight {
+  location 9 6 2.7
+  intensity 0.55
+  castShadows FALSE
+}
+# --- The room: 12 x 8 m, 2.8 m ceiling ---
+DEF FLOOR Solid {
+  translation 6 4 -0.025
+  children [
+    Shape {
+      appearance Parquetry {
+        type "light strip"
+        textureTransform TextureTransform {
+          scale 6 4
+        }
+      }
+      geometry DEF FLOOR_BOX Box {
+        size 12 8 0.05
+      }
+    }
+  ]
+  name "floor"
+  contactMaterial "floor"
+  boundingObject USE FLOOR_BOX
+  locked TRUE
+}
+DEF CEILING Solid {
+  translation 6 4 2.825
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.85 0.85 0.83
+        roughness 0.9
+        metalness 0
+      }
+      geometry Box {
+        size 12 8 0.05
+      }
+    }
+  ]
+  name "ceiling"
+  locked TRUE
+}
+DEF LIGHT_PANELS Pose {
+  translation 0 0 2.795
+  children [
+    DEF PANEL Pose {
+      translation 3 2 0
+      children [
+        Shape {
+          appearance DEF PANEL_GLOW PBRAppearance {
+            baseColor 1 1 0.95
+            emissiveColor 1 1 0.95
+            emissiveIntensity 2
+            roughness 1
+            metalness 0
+          }
+          geometry DEF PANEL_BOX Box {
+            size 1.2 0.6 0.01
+          }
+        }
+      ]
+    }
+    Pose {
+      translation 9 2 0
+      children [
+        Shape {
+          appearance USE PANEL_GLOW
+          geometry USE PANEL_BOX
+        }
+      ]
+    }
+    Pose {
+      translation 3 6 0
+      children [
+        Shape {
+          appearance USE PANEL_GLOW
+          geometry USE PANEL_BOX
+        }
+      ]
+    }
+    Pose {
+      translation 9 6 0
+      children [
+        Shape {
+          appearance USE PANEL_GLOW
+          geometry USE PANEL_BOX
+        }
+      ]
+    }
+  ]
+}
+DEF WALLS Solid {
+  children [
+    DEF WALL_S Pose {
+      translation 6 -0.05 1.4
+      children [
+        Shape {
+          appearance DEF WALL_PAINT Roughcast {
+            colorOverride 0.82 0.8 0.74
+            textureTransform TextureTransform {
+              scale 4 1
+            }
+          }
+          geometry Box {
+            size 12.2 0.1 2.8
+          }
+        }
+      ]
+    }
+    DEF WALL_N Pose {
+      translation 6 8.05 1.4
+      children [
+        Shape {
+          appearance USE WALL_PAINT
+          geometry Box {
+            size 12.2 0.1 2.8
+          }
+        }
+      ]
+    }
+    DEF WALL_W Pose {
+      translation -0.05 4 1.4
+      children [
+        Shape {
+          appearance USE WALL_PAINT
+          geometry Box {
+            size 0.1 8 2.8
+          }
+        }
+      ]
+    }
+    DEF WALL_E Pose {
+      translation 12.05 4 1.4
+      children [
+        Shape {
+          appearance USE WALL_PAINT
+          geometry Box {
+            size 0.1 8 2.8
+          }
+        }
+      ]
+    }
+    # Door and two framed posters (neutral colors) on the walls.
+    Pose {
+      translation 12 1.2 1.02
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.45 0.32 0.2
+            roughness 0.6
+            metalness 0
+          }
+          geometry Box {
+            size 0.04 0.9 2.04
+          }
+        }
+      ]
+    }
+    Pose {
+      translation 6 7.99 1.6
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.2 0.3 0.25
+            roughness 0.5
+            metalness 0
+          }
+          geometry Box {
+            size 1.2 0.02 0.8
+          }
+        }
+      ]
+    }
+    Pose {
+      translation 0.01 4 1.6
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.3 0.28 0.32
+            roughness 0.5
+            metalness 0
+          }
+          geometry Box {
+            size 0.02 1.6 0.9
+          }
+        }
+      ]
+    }
+  ]
+  name "walls"
+  contactMaterial "wall"
+  boundingObject Group {
+    children [
+      USE WALL_S
+      USE WALL_N
+      USE WALL_W
+      USE WALL_E
+    ]
+  }
+  locked TRUE
+}
+# --- Furniture (obstacles and visual clutter, like a real room) ---
+DEF TABLE Solid {
+  translation 8 6.5 0
+  children [
+    DEF TABLE_TOP Pose {
+      translation 0 0 0.73
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.55 0.4 0.26
+            roughness 0.5
+            metalness 0
+          }
+          geometry Box {
+            size 1.6 0.8 0.04
+          }
+        }
+      ]
+    }
+    DEF LEG1 Pose {
+      translation 0.72 0.34 0.355
+      children [
+        DEF TABLE_LEG Shape {
+          appearance PBRAppearance {
+            baseColor 0.2 0.2 0.2
+            roughness 0.5
+            metalness 0.3
+          }
+          geometry Box {
+            size 0.05 0.05 0.71
+          }
+        }
+      ]
+    }
+    DEF LEG2 Pose {
+      translation -0.72 0.34 0.355
+      children [
+        USE TABLE_LEG
+      ]
+    }
+    DEF LEG3 Pose {
+      translation 0.72 -0.34 0.355
+      children [
+        USE TABLE_LEG
+      ]
+    }
+    DEF LEG4 Pose {
+      translation -0.72 -0.34 0.355
+      children [
+        USE TABLE_LEG
+      ]
+    }
+  ]
+  name "table"
+  contactMaterial "wall"
+  boundingObject Group {
+    children [
+      USE TABLE_TOP
+      USE LEG1
+      USE LEG2
+      USE LEG3
+      USE LEG4
+    ]
+  }
+  locked TRUE
+}
+DEF COUCH Solid {
+  translation 1.6 7.45 0
+  children [
+    DEF COUCH_SEAT Pose {
+      translation 0 0 0.22
+      children [
+        Shape {
+          appearance DEF FABRIC PBRAppearance {
+            baseColor 0.28 0.3 0.34
+            roughness 1
+            metalness 0
+          }
+          geometry Box {
+            size 2 0.9 0.44
+          }
+        }
+      ]
+    }
+    DEF COUCH_BACK Pose {
+      translation 0 0.32 0.6
+      children [
+        Shape {
+          appearance USE FABRIC
+          geometry Box {
+            size 2 0.25 0.5
+          }
+        }
+      ]
+    }
+  ]
+  name "couch"
+  contactMaterial "wall"
+  boundingObject Group {
+    children [
+      USE COUCH_SEAT
+      USE COUCH_BACK
+    ]
+  }
+  locked TRUE
+}
+DEF BOXES Solid {
+  translation 11.3 7.3 0
+  children [
+    DEF BOX_A Pose {
+      translation 0 0 0.2
+      children [
+        Shape {
+          appearance DEF CARDBOARD PBRAppearance {
+            baseColor 0.62 0.46 0.3
+            roughness 0.9
+            metalness 0
+          }
+          geometry Box {
+            size 0.6 0.5 0.4
+          }
+        }
+      ]
+    }
+    DEF BOX_B Pose {
+      translation 0.05 -0.02 0.58
+      rotation 0 0 1 0.3
+      children [
+        Shape {
+          appearance USE CARDBOARD
+          geometry Box {
+            size 0.45 0.4 0.36
+          }
+        }
+      ]
+    }
+  ]
+  name "boxes"
+  contactMaterial "wall"
+  boundingObject Group {
+    children [
+      USE BOX_A
+      USE BOX_B
+    ]
+  }
+  locked TRUE
+}
+DEF SHELF Solid {
+  translation 6.5 0.25 0
+  children [
+    DEF SHELF_BODY Pose {
+      translation 0 0 0.9
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.9 0.9 0.88
+            roughness 0.6
+            metalness 0
+          }
+          geometry Box {
+            size 1.2 0.4 1.8
+          }
+        }
+      ]
+    }
+  ]
+  name "shelf"
+  contactMaterial "wall"
+  boundingObject USE SHELF_BODY
+  locked TRUE
+}
+# --- Launch pad (a mouse pad on the floor), facing gate 1 ---
+DEF LAUNCH_PAD Solid {
+  translation 1.5 1.5 0.002
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.1 0.1 0.12
+        roughness 0.9
+        metalness 0
+      }
+      geometry DEF PAD_BOX Box {
+        size 0.25 0.25 0.004
+      }
+    }
+  ]
+  name "launch pad"
+  contactMaterial "floor"
+  boundingObject USE PAD_BOX
+  locked TRUE
+}
+DEF AIR65 Air65 {
+  translation 1.5 1.5 0.016
+  controllerArgs [
+    "--laps=3"
+  ]
+}
+# --- The course: 6 gates, counter-clockwise (left-hand) loop, ~26 m lap ---
+DEF GATE_1 WhoopGate {
+  translation 4 1.5 0
+  name "gate 1 start-finish"
+  number 1
+  color "orange"
+}
+DEF GATE_2 WhoopGate {
+  translation 9 1.5 0
+  name "gate 2"
+  number 2
+  color "blue"
+}
+DEF GATE_3 WhoopGate {
+  translation 10.5 4 0
+  rotation 0 0 1 1.570796
+  name "gate 3"
+  number 3
+  color "orange"
+}
+DEF GATE_4_TABLE WhoopGate {
+  translation 8 6.5 0.75
+  rotation 0 0 1 3.141593
+  name "gate 4 table"
+  number 4
+  bottom 0.1
+  color "blue"
+}
+DEF GATE_5 WhoopGate {
+  translation 4 6.5 0
+  rotation 0 0 1 3.141593
+  name "gate 5"
+  number 5
+  bottom 0.3
+  color "orange"
+}
+DEF GATE_6 WhoopGate {
+  translation 1.8 4.2 0
+  rotation 0 0 1 -1.570796
+  name "gate 6"
+  number 6
+  color "blue"
+}

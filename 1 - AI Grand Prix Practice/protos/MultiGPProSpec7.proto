@@ -1,0 +1,408 @@
+#VRML_SIM R2025a utf8
+# Author: Nicholas Stafford, built with Claude Code
+# Copyright (c) 2026 Nicholas Stafford. All rights reserved. Shared for academic review only -
+# do not copy, modify, redistribute or reuse without written permission.
+# MultiGP Pro Spec 7" racing quad (Five33-style carbon X frame).
+# Hardware it models: Foxeer F722 V4 FC, Foxeer Reaper 65A 4in1 BLHeli32 ESC,
+# BrotherHobby HyperLite 2808 1350KV motors, Gemfan 7043 tri-blade props,
+# HDZero Nano 90 camera, NVIDIA Jetson Orin NX 16GB (AI driver stack), 6S pack.
+#
+# Physics (real-world units, Webots ENU: X forward, Y left, Z up):
+#   all-up mass 1.00 kg with a top-mounted 6S 2200 mAh pack (~340 g; +100 g over a 1500),
+#   0.104 m arm offsets (295 mm motor-to-motor)
+#   thrust = 4.30e-6 * w^2 - 1.65e-4 * w * V  (26 N / 2.65 kg per motor at 2460 rad/s = 23,500 RPM,
+#   the loaded 6S speed of a 1350KV 2808 on a 7043 tri-blade; vendor quotes up to 2.7 kg.
+#   Thrust falls off with axial inflow V; that term is applied by race_controller.)
+#   drag torque = 6.5e-8 * w^2 (torque/thrust ratio 0.015 m for a 7" prop)
+# Motors use Betaflight Quad-X numbering, props-in:
+#   motor1 rear-right CW, motor2 front-right CCW, motor3 rear-left CCW, motor4 front-left CW
+# template language: javascript
+
+PROTO MultiGPProSpec7 [
+  field SFVec3f    translation     0 0 0.08
+  field SFRotation rotation        0 0 1 0
+  field SFString   name            "MultiGP_Pro_Spec_Proto"
+  field SFString   controller      "race_controller"
+  field MFString   controllerArgs  []
+  field SFString   window          "<generic>"
+  field SFBool     supervisor      TRUE
+  field SFString   contactMaterial "drone_feet"
+]
+{
+  %<
+    const arm = 0.104;
+    const ct = 4.30e-6;
+    const cq = 6.5e-8;
+    const propZ = 0.032;
+    const propR = 0.0889;
+    const motors = [
+      { name: 'motor1', x: -arm, y: -arm, spin: -1 },
+      { name: 'motor2', x: arm, y: -arm, spin: 1 },
+      { name: 'motor3', x: -arm, y: arm, spin: 1 },
+      { name: 'motor4', x: arm, y: arm, spin: -1 }
+    ];
+  >%
+  Robot {
+    translation IS translation
+    rotation IS rotation
+    name IS name
+    controller IS controller
+    controllerArgs IS controllerArgs
+    window IS window
+    supervisor IS supervisor
+    contactMaterial IS contactMaterial
+    children [
+      DEF ARM_A Pose {
+        translation 0 0 0.003
+        rotation 0 0 1 0.785398
+        children [
+          Shape {
+            appearance DEF CARBON PBRAppearance {
+              baseColor 0.06 0.06 0.07
+              roughness 0.35
+              metalness 0.2
+            }
+            geometry Box {
+              size 0.33 0.024 0.006
+            }
+          }
+        ]
+      }
+      DEF ARM_B Pose {
+        translation 0 0 0.003
+        rotation 0 0 1 -0.785398
+        children [
+          Shape {
+            appearance USE CARBON
+            geometry Box {
+              size 0.33 0.024 0.006
+            }
+          }
+        ]
+      }
+      %< for (const led of [[0.785398, 0.09, '1 1 1'], [0.785398, -0.09, '1 0.1 0.1'],
+                            [-0.785398, 0.09, '1 1 1'], [-0.785398, -0.09, '1 0.1 0.1']]) { >%
+      Pose {
+        translation 0 0 0.0065
+        rotation 0 0 1 %<= led[0] >%
+        children [
+          Pose {
+            translation %<= led[1] >% 0 0
+            children [
+              Shape {
+                appearance PBRAppearance {
+                  baseColor %<= led[2] >%
+                  emissiveColor %<= led[2] >%
+                  emissiveIntensity 2.5
+                  roughness 0.3
+                  metalness 0
+                }
+                geometry Box {
+                  size 0.1 0.007 0.002
+                }
+              }
+            ]
+          }
+        ]
+      }
+      %< } >%
+      DEF CANOPY Pose {
+        translation 0.01 0 0.024
+        children [
+          Shape {
+            appearance DEF CANOPY_RED PBRAppearance {
+              baseColor 0.85 0.08 0.08
+              roughness 0.35
+              metalness 0.1
+            }
+            geometry Box {
+              size 0.13 0.05 0.032
+            }
+          }
+          Pose {
+            translation 0.068 0 -0.003
+            rotation 0 1 0 0.6
+            children [
+              Shape {
+                appearance USE CANOPY_RED
+                geometry Box {
+                  size 0.022 0.05 0.03
+                }
+              }
+            ]
+          }
+          %< for (const y of [0.0255, -0.0255]) { >%
+          Pose {
+            translation -0.005 %<= y >% 0.004
+            children [
+              Shape {
+                appearance DEF CANOPY_WHITE PBRAppearance {
+                  baseColor 0.95 0.95 0.95
+                  roughness 0.4
+                  metalness 0
+                }
+                geometry Box {
+                  size 0.11 0.002 0.01
+                }
+              }
+            ]
+          }
+          %< } >%
+          Pose {
+            translation -0.005 0 0.0165
+            children [
+              Shape {
+                appearance USE CANOPY_WHITE
+                geometry Box {
+                  size 0.11 0.012 0.002
+                }
+              }
+            ]
+          }
+        ]
+      }
+      DEF CAMERA_LENS Pose {
+        translation 0.088 0 0.026
+        rotation 0 1 0 1.047198
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.05 0.05 0.05
+              roughness 0.3
+              metalness 0.5
+            }
+            geometry Cylinder {
+              height 0.014
+              radius 0.009
+              subdivision 16
+            }
+          }
+          Pose {
+            translation 0 0 0.0075
+            children [
+              Shape {
+                appearance PBRAppearance {
+                  baseColor 0.1 0.2 0.5
+                  emissiveColor 0.1 0.25 0.6
+                  emissiveIntensity 0.6
+                  roughness 0.05
+                  metalness 0
+                }
+                geometry Cylinder {
+                  height 0.001
+                  radius 0.006
+                  subdivision 16
+                }
+              }
+            ]
+          }
+        ]
+      }
+      DEF BATTERY Pose {
+        translation -0.03 0 0.0625
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.12 0.12 0.12
+              roughness 0.7
+              metalness 0
+            }
+            geometry Box {
+              size 0.1 0.037 0.045
+            }
+          }
+          Pose {
+            translation 0 0 0.023
+            children [
+              Shape {
+                appearance PBRAppearance {
+                  baseColor 0.95 0.75 0.05
+                  roughness 0.7
+                  metalness 0
+                }
+                geometry Box {
+                  size 0.08 0.039 0.002
+                }
+              }
+            ]
+          }
+        ]
+      }
+      Pose {
+        translation 0.096 0 0.026
+        rotation 0 1 0 -0.523599
+        children [
+          Camera {
+            name "camera"
+            fieldOfView 2.0
+            width 640
+            height 480
+            near 0.02
+          }
+        ]
+      }
+      # Gate-detection view: the FPV picture with every gate the vision found outlined.
+      Display {
+        name "vision"
+        width 400
+        height 300
+      }
+      GPS {
+        name "gps"
+      }
+      InertialUnit {
+        name "inertial unit"
+      }
+      Gyro {
+        name "gyro"
+      }
+      # The flight controller's IMU sits at the center of mass (as on a real stack-mounted FC):
+      # off-center, the hard braking flips would add rotation-induced acceleration.
+      Accelerometer {
+        translation 0 0 0.015
+        name "accelerometer"
+      }
+      %< for (const m of motors) { >%
+      Pose {
+        translation %<= m.x >% %<= m.y >% 0.016
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.75 0.1 0.1
+              roughness 0.4
+              metalness 0.7
+            }
+            geometry Cylinder {
+              height 0.022
+              radius 0.017
+              subdivision 16
+            }
+          }
+        ]
+      }
+      Pose {
+        translation %<= m.x >% %<= m.y >% -0.022
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.1 0.1 0.1
+              roughness 0.9
+              metalness 0
+            }
+            geometry Sphere {
+              radius 0.009
+              subdivision 1
+            }
+          }
+        ]
+      }
+      Propeller {
+        shaftAxis 0 0 1
+        centerOfThrust %<= m.x >% %<= m.y >% %<= propZ >%
+        # Inflow loss is applied by race_controller along the real shaft axis
+        # (Webots' own t2 term uses world-vertical speed), so t2 stays 0 here.
+        thrustConstants %<= m.spin * ct >% 0
+        torqueConstants %<= cq >% 0
+        fastHelixThreshold 60
+        device RotationalMotor {
+          name "%<= m.name >%"
+          maxVelocity 2460
+          # Webots caps a propeller motor's spin-up rate (rad/s^2) at maxTorque,
+          # so both are set high; the controller models the real 18 ms rotor lag.
+          maxTorque 100000
+          acceleration 100000
+        }
+        fastHelix Solid {
+          translation %<= m.x >% %<= m.y >% %<= propZ >%
+          children [
+            Shape {
+              appearance PBRAppearance {
+                baseColor %< if (m.x > 0) { >% 0.9 0.2 0.2 %< } else { >% 0.2 0.2 0.2 %< } >%
+                transparency 0.75
+                roughness 0.5
+                metalness 0
+              }
+              geometry Cylinder {
+                height 0.002
+                radius %<= propR >%
+                side FALSE
+                subdivision 24
+              }
+            }
+          ]
+        }
+        slowHelix Solid {
+          translation %<= m.x >% %<= m.y >% %<= propZ >%
+          children [
+            %< for (let k = 0; k < 3; k++) { >%
+            Pose {
+              rotation 0 0 1 %<= k * 2.094395 >%
+              children [
+                Pose {
+                  translation 0.045 0 0
+                  children [
+                    Shape {
+                      appearance PBRAppearance {
+                        baseColor %< if (m.x > 0) { >% 0.9 0.2 0.2 %< } else { >% 0.15 0.15 0.15 %< } >%
+                        transparency 0.2
+                        roughness 0.5
+                        metalness 0
+                      }
+                      geometry Box {
+                        size 0.087 0.016 0.002
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+            %< } >%
+          ]
+        }
+      }
+      %< } >%
+    ]
+    boundingObject Group {
+      children [
+        Pose {
+          translation 0 0 0.025
+          children [
+            Box {
+              size 0.16 0.06 0.06
+            }
+          ]
+        }
+        %< for (const m of motors) { >%
+        Pose {
+          translation %<= m.x >% %<= m.y >% %<= propZ >%
+          children [
+            Cylinder {
+              height 0.012
+              radius %<= propR >%
+            }
+          ]
+        }
+        Pose {
+          translation %<= m.x >% %<= m.y >% -0.022
+          children [
+            Sphere {
+              radius 0.009
+            }
+          ]
+        }
+        %< } >%
+      ]
+    }
+    physics Physics {
+      density -1
+      mass 1.0
+      centerOfMass [
+        0 0 0.015
+      ]
+      inertiaMatrix [
+        0.0058 0.0059 0.0099
+        0 0 0
+      ]
+    }
+  }
+}

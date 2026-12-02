@@ -1,0 +1,106 @@
+#VRML_SIM R2025a utf8
+# Author: Nicholas Stafford, built with Claude Code
+# Copyright (c) 2026 Nicholas Stafford. All rights reserved. Shared for academic review only -
+# do not copy, modify, redistribute or reuse without written permission.
+# Painted floor markings for the AI Grand Prix Practice hall: a white arena boundary, a faint
+# 10 m grid (gives a sense of speed from the FPV and chase views) and a chequered start/finish
+# line. Visual only: no bounding objects, so nothing here touches the physics.
+# template language: javascript
+
+PROTO TrackMarkings [
+  field SFVec3f    translation 0 0 0
+  field SFString   name        "track markings"
+  field SFFloat    xMin        -26     # arena boundary (m)
+  field SFFloat    xMax        112
+  field SFFloat    yMin        -10
+  field SFFloat    yMax        42
+  field SFFloat    gridStep    10      # m between grid lines
+  field SFFloat    startX      10.6    # x of the chequered start/finish line
+  field SFFloat    startHalfWidth 4    # m either side of the course center line
+]
+{
+  %<
+    const xMin = fields.xMin.value, xMax = fields.xMax.value;
+    const yMin = fields.yMin.value, yMax = fields.yMax.value;
+    const step = fields.gridStep.value;
+    const cx = (xMin + xMax) / 2, cy = (yMin + yMax) / 2;
+    const w = xMax - xMin, h = yMax - yMin;
+    const z = 0.002;
+    const square = 0.5;
+    const rows = Math.round(2 * fields.startHalfWidth.value / square);
+  >%
+  Pose {
+    translation IS translation
+    children [
+      # 10 m grid
+      %< for (let x = Math.ceil(xMin / step) * step; x < xMax; x += step) { >%
+      Pose {
+        translation %<= x >% %<= cy >% %<= z >%
+        children [
+          Shape {
+            appearance DEF GRID_PAINT PBRAppearance {
+              baseColor 0.55 0.58 0.66
+              roughness 0.9
+              metalness 0
+            }
+            geometry Box {
+              size 0.06 %<= h >% 0.002
+            }
+          }
+        ]
+      }
+      %< } >%
+      %< for (let y = Math.ceil(yMin / step) * step; y < yMax; y += step) { >%
+      Pose {
+        translation %<= cx >% %<= y >% %<= z >%
+        children [
+          Shape {
+            appearance USE GRID_PAINT
+            geometry Box {
+              size %<= w >% 0.06 0.002
+            }
+          }
+        ]
+      }
+      %< } >%
+      # arena boundary
+      %< for (const b of [[cx, yMin, w, 0.2], [cx, yMax, w, 0.2], [xMin, cy, 0.2, h], [xMax, cy, 0.2, h]]) { >%
+      Pose {
+        translation %<= b[0] >% %<= b[1] >% %<= z + 0.0005 >%
+        children [
+          Shape {
+            appearance DEF BOUNDARY_PAINT PBRAppearance {
+              baseColor 0.95 0.95 0.95
+              emissiveColor 0.6 0.6 0.65
+              emissiveIntensity 0.4
+              roughness 0.6
+              metalness 0
+            }
+            geometry Box {
+              size %<= b[2] >% %<= b[3] >% 0.002
+            }
+          }
+        ]
+      }
+      %< } >%
+      # chequered start/finish line, two squares deep
+      %< for (let r = 0; r < rows; r++) { for (let c = 0; c < 2; c++) { >%
+      Pose {
+        translation %<= fields.startX.value + (c - 0.5) * square >% %<= -fields.startHalfWidth.value + (r + 0.5) * square >% %<= z + 0.0005 >%
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor %< if ((r + c) % 2 === 0) { >% 0.95 0.95 0.95 %< } else { >% 0.04 0.04 0.05 %< } >%
+              roughness 0.7
+              metalness 0
+            }
+            geometry Box {
+              size %<= square >% %<= square >% 0.002
+            }
+          }
+        ]
+      }
+      %< } } >%
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "about": "AI Grand Prix Practice skill memory: limits the drone has flown cleanly (about itself, not the course). Delete this file to start learning from scratch.",
+  "limits": {
+    "v_max": 41.6,
+    "turn": 20.01,
+    "brake": 20.692,
+    "crest": 3.924
+  },
+  "push_scale": 0.178,
+  "history": [
+    {
+      "date": "2026-11-05 18:21",
+      "laps": 5,
+      "valid_laps": 5,
+      "best_lap_s": 25.09,
+      "top_speed_mph": 92.6
+    },
+    {
+      "date": "2026-11-05 18:24",
+      "laps": 5,
+      "valid_laps": 5,
+      "best_lap_s": 25.03,
+      "top_speed_mph": 93.1
+    }
+  ]
+}

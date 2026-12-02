@@ -1,0 +1,225 @@
+#VRML_SIM R2025a utf8
+# Author: Nicholas Stafford, built with Claude Code
+# Copyright (c) 2026 Nicholas Stafford. All rights reserved. Shared for academic review only -
+# do not copy, modify, redistribute or reuse without written permission.
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/Floor.proto"
+EXTERNPROTO "../protos/MultiGPProSpec7.proto"
+EXTERNPROTO "../protos/RaceGate.proto"
+EXTERNPROTO "../protos/MultiGPFlag.proto"
+EXTERNPROTO "../protos/TrackMarkings.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/RoughConcrete.proto"
+
+WorldInfo {
+  info [
+    "AI Grand Prix Practice: autonomous race (16 race gates, ~250 m lap) for a 7-inch race quad."
+    "Real-world physics: Earth gravity (9.81 m/s^2 down), sea-level air (1.225 kg/m^3) drag and prop inflow, 1 ms physics step."
+    "Gates in the style of the A2RL / DCL and AI Grand Prix tracks: 1.5 m inner / 2.7 m outer squares and double gates."
+    "Course: launch pad, 40 m front straight + 36 m braking zone (1-2), 16 m radius sweeper (3-5), double-gate helix (6),"
+    "esses (7-10), double-gate Split-S (11: top, half loop down, back through the bottom), right then left home (12-15)."
+  ]
+  title "AI Grand Prix Practice"
+  basicTimeStep 1
+  FPS 40
+  contactProperties [
+    ContactProperties {
+      material1 "drone_feet"
+      material2 "track_ground"
+      coulombFriction [
+        0.5
+      ]
+      bounce 0.1
+      softERP 0.2
+      softCFM 1e-05
+    }
+    ContactProperties {
+      material1 "drone_feet"
+      material2 "gate"
+      coulombFriction [
+        0.3
+      ]
+      bounce 0.2
+      softERP 0.2
+      softCFM 1e-05
+    }
+  ]
+}
+Viewpoint {
+  orientation -0.2038 0.3915 0.8968 1.0461
+  position -3.5 -5 3.07
+  near 0.05
+  follow "MultiGP_Pro_Spec_Proto"
+  followType "Tracking Shot"
+  followSmoothness 0
+}
+TexturedBackground {
+  texture "factory"
+  luminosity 1.2
+}
+TexturedBackgroundLight {
+  texture "factory"
+  castShadows FALSE
+}
+Floor {
+  translation 43 16 0
+  size 300 160
+  tileSize 3 3
+  appearance RoughConcrete {
+    colorOverride 0.5 0.52 0.58
+  }
+  contactMaterial "track_ground"
+}
+TrackMarkings {
+  xMin -30
+}
+DEF LAUNCH_PAD Solid {
+  translation 0 0 0.02
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.2 0.2 0.22
+        roughness 0.8
+        metalness 0
+      }
+      geometry DEF PAD_BOX Box {
+        size 1 1 0.04
+      }
+    }
+    Pose {
+      translation 0 0 0.0205
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0 0.8 0.3
+            emissiveColor 0 0.8 0.3
+            emissiveIntensity 0.3
+            roughness 0.8
+            metalness 0
+          }
+          geometry Box {
+            size 0.7 0.7 0.001
+          }
+        }
+      ]
+    }
+  ]
+  name "launch pad"
+  contactMaterial "track_ground"
+  boundingObject USE PAD_BOX
+  locked TRUE
+}
+DEF RACER MultiGPProSpec7 {
+  translation 0 0 0.072
+  controllerArgs [
+    "--laps=10"
+  ]
+}
+DEF GATE_01 RaceGate {
+  translation 10 0 0
+  name "gate 1 start-finish"
+  number 1
+  style "aigp"
+}
+DEF GATE_02 RaceGate {
+  translation 50 0 0
+  name "gate 2"
+  number 2
+}
+DEF SWEEPER_FLAG MultiGPFlag {
+  translation 86 16 0
+  name "sweeper flag"
+  color 0.55 0.2 1
+}
+DEF GATE_03 RaceGate {
+  translation 97.31 4.69 0
+  rotation 0 0 1 0.785398
+  name "gate 3"
+  number 3
+}
+DEF GATE_04 RaceGate {
+  translation 102 16 0
+  rotation 0 0 1 1.570796
+  name "gate 4"
+  number 4
+  style "aigp"
+}
+DEF GATE_05 RaceGate {
+  translation 97.31 27.31 0
+  rotation 0 0 1 2.356194
+  name "gate 5"
+  number 5
+}
+DEF GATE_06_DOUBLE RaceGate {
+  translation 52 32 0
+  rotation 0 0 1 3.141593
+  name "gate 6 double"
+  number 6
+  style "double"
+  maneuver "helix"
+  helixSide "right"
+}
+DEF GATE_07 RaceGate {
+  translation 38 33.25 0
+  rotation 0 0 1 3.141593
+  name "gate 7"
+  number 7
+}
+DEF GATE_08 RaceGate {
+  translation 30.5 30.75 0
+  rotation 0 0 1 3.141593
+  name "gate 8"
+  number 8
+  style "aigp"
+}
+DEF GATE_09 RaceGate {
+  translation 23 33.25 0
+  rotation 0 0 1 3.141593
+  name "gate 9"
+  number 9
+}
+DEF GATE_10 RaceGate {
+  translation 15.5 30.75 0
+  rotation 0 0 1 3.141593
+  name "gate 10"
+  number 10
+  style "aigp"
+}
+DEF GATE_11_DOUBLE RaceGate {
+  translation -20 31.5 0
+  rotation 0 0 1 3.141593
+  name "gate 11 double"
+  number 11
+  style "double"
+  maneuver "splitS"
+}
+DEF GATE_12 RaceGate {
+  translation -16 22 0
+  rotation 0 0 1 -1.570796
+  name "gate 12"
+  number 12
+}
+DEF GATE_13 RaceGate {
+  translation -16 14 0
+  rotation 0 0 1 -1.570796
+  name "gate 13"
+  number 13
+  style "aigp"
+}
+DEF FINAL_TURN_FLAG MultiGPFlag {
+  translation -4 12 0
+  name "final turn flag"
+  color 0.55 0.2 1
+}
+DEF GATE_14 RaceGate {
+  translation -12.49 3.51 0
+  rotation 0 0 1 -0.785398
+  name "gate 14"
+  number 14
+}
+DEF GATE_15 RaceGate {
+  translation -3 0 0
+  name "gate 15"
+  number 15
+}

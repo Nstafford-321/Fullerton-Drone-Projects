@@ -1,0 +1,88 @@
+#VRML_SIM R2025a utf8
+# Author: Nicholas Stafford, built with Claude Code
+# A phone (used as a webcam) on a small tripod: the ground camera that watches the
+# Air65 in ground-camera mode. Looks along its local +X, tilted down by "tilt".
+# Its controller streams every frame to the Air65 controller (Emitter, channel 3),
+# like the phone/webcam feeding the laptop.
+# template language: javascript
+
+PROTO GroundCam [
+  field SFVec3f    translation  0 0 0
+  field SFRotation rotation     0 0 1 0
+  field SFString   name         "ground camera"
+  field SFFloat    height       1.0       # m, lens above the floor
+  field SFFloat    tilt         8         # deg down
+  field SFFloat    fieldOfView  1.2       # rad horizontal (~69 deg, a typical webcam / phone main camera)
+  field SFInt32    width        960
+  field SFInt32    height_px    540
+]
+{
+  %<
+    const h = fields.height.value;
+    const tilt = fields.tilt.value * Math.PI / 180;
+  >%
+  Robot {
+    translation IS translation
+    rotation IS rotation
+    name IS name
+    controller "ground_cam"
+    children [
+      %< for (const a of [0, 2.094, 4.189]) { >%
+      Pose {
+        translation %<= 0.12 * Math.cos(a) >% %<= 0.12 * Math.sin(a) >% %<= h / 2 - 0.02 >%
+        rotation %<= -Math.sin(a) >% %<= Math.cos(a) >% 0 %<= -0.12 >%
+        children [
+          Shape {
+            appearance DEF TRIPOD PBRAppearance {
+              baseColor 0.08 0.08 0.09
+              roughness 0.5
+              metalness 0.4
+            }
+            geometry Cylinder {
+              height %<= h - 0.04 >%
+              radius 0.008
+              subdivision 8
+            }
+          }
+        ]
+      }
+      %< } >%
+      Pose {
+        translation 0 0 %<= h >%
+        rotation 0 1 0 %<= tilt >%
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.12 0.12 0.14
+              roughness 0.3
+              metalness 0.2
+            }
+            geometry Box {
+              size 0.009 0.075 0.155
+            }
+          }
+          Pose {
+            translation 0.006 0 0
+            children [
+              Camera {
+                name "camera"
+                fieldOfView IS fieldOfView
+                width IS width
+                height IS height_px
+                near 0.05
+              }
+            ]
+          }
+        ]
+      }
+      Emitter {
+        name "emitter"
+        type "serial"
+        range -1
+        channel 3
+        bufferSize -1
+        baudRate -1
+      }
+    ]
+  }
+}

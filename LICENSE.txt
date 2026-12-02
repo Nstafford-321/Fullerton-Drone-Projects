@@ -1,0 +1,23 @@
+HORUS SKYWORKS - DJI Tello EDU control station, autonomous racer and simulator
+
+Copyright (c) 2026 Nicholas Stafford. All rights reserved.
+
+Author: Nicholas Stafford
+Developed with Claude Code (Anthropic's AI coding assistant) under Nicholas Stafford's direction.
+
+PERMISSION
+  You may read this code and run the program (simulator or drone) to review and evaluate it.
+
+NOT PERMITTED without prior written permission from Nicholas Stafford:
+  - copying the code, in whole or in part, into any other project or publication;
+  - modifying or changing the code;
+  - redistributing, sharing, publishing or selling it.
+
+Only Nicholas Stafford holds the right to copy, change or share this code.
+
+THIRD-PARTY PARTS
+  The Python libraries this program installs (OpenCV, NumPy, djitellopy, Ultralytics YOLO, MediaPipe, OpenVINO,
+  moderngl, pygame-ce, ...) and the AI model files keep their own licences; they are not covered by this notice.
+  Ideas credited in the README / CODE GUIDE (published research, the AI Grand Prix) are the work of their authors.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. Flying a drone is the pilot's responsibility.

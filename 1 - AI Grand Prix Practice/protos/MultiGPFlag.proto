@@ -1,0 +1,66 @@
+#VRML_SIM R2025a utf8
+# Author: Nicholas Stafford, built with Claude Code
+# Copyright (c) 2026 Nicholas Stafford. All rights reserved. Shared for academic review only -
+# do not copy, modify, redistribute or reuse without written permission.
+# MultiGP standalone course flag: at least 8 ft (2.44 m) tall per the MultiGP
+# 2025 Track & Build Guide. The flag's line extends infinitely, so racers must
+# go around the side the course map calls for. The pole has a collision shape.
+# template language: javascript
+
+PROTO MultiGPFlag [
+  field SFVec3f    translation     0 0 0
+  field SFRotation rotation        0 0 1 0
+  field SFString   name            "flag"
+  field SFFloat    height          2.44
+  field SFColor    color           1 0.45 0
+  field SFString   contactMaterial "gate"
+]
+{
+  %<
+    const h = fields.height.value;
+    const bannerH = Math.min(1.5, h * 0.6);
+  >%
+  Solid {
+    translation IS translation
+    rotation IS rotation
+    name IS name
+    contactMaterial IS contactMaterial
+    children [
+      DEF POLE Pose {
+        translation 0 0 %<= h / 2 >%
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.9 0.9 0.9
+              roughness 0.5
+              metalness 0
+            }
+            geometry Cylinder {
+              height %<= h >%
+              radius 0.025
+              subdivision 12
+            }
+          }
+        ]
+      }
+      Pose {
+        translation 0 0.16 %<= h - bannerH / 2 - 0.05 >%
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor IS color
+              emissiveColor IS color
+              emissiveIntensity 0.3
+              roughness 0.9
+              metalness 0
+            }
+            geometry Box {
+              size 0.01 0.3 %<= bannerH >%
+            }
+          }
+        ]
+      }
+    ]
+    boundingObject USE POLE
+  }
+}

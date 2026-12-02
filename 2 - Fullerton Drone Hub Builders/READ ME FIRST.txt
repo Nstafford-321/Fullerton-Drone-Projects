@@ -1,0 +1,222 @@
+==============================================================================
+                    FULLERTON DRONE HUB BUILDERS  -  v1.1
+                 A word-based game that teaches FPV drone building
+==============================================================================
+
+Author  : Nicholas Stafford (built with Claude Code)
+Date    : October 2026
+Language: Python 3 (standard library only - nothing to install)
+
+
+------------------------------------------------------------------------------
+1. WHAT IT IS
+------------------------------------------------------------------------------
+A text game where you build an FPV (first-person-view) drone from parts and
+then fly it. Everything is typed, and no drone knowledge is needed to start.
+
+  - Pick a drone size: Tiny Whoop (65mm or 75mm), 3", 5" or 7"
+  - Pick a flight style: Race, Freestyle or Long Range
+  - Walk through 8 rooms of the "Fullerton Drone Hub" and buy every part:
+    frame, props, motors, flight controller/ESC, receiver, analog or
+    digital video, battery size, and extras (GPS, buzzer, capacitor...)
+  - Solder it together by answering bench questions
+  - Fly the maiden flight and get a score out of 100 with a breakdown
+
+HOW IT TEACHES
+  - Each room gives a short lesson the first time you walk in.
+  - Each part explains itself when you buy it, using its real numbers
+    (for example: 1950KV x 22.2V = about 43,000 RPM).
+  - Parts that don't match are flagged the moment you buy them, with the
+    reason and the fix (a 6S battery on 4S motors will overheat them).
+  - Every bench answer, right or wrong, explains why.
+  - A crash tells you why it happened.
+  - The scorecard says where the most points are, and how to get them.
+  - Type "what is kv" (or any of 40+ terms) for a plain explanation.
+  - After a poor flight you can fix the build and fly it again.
+
+
+------------------------------------------------------------------------------
+2. HOW TO RUN IT
+------------------------------------------------------------------------------
+Needs Python 3.10 or newer (python.org). No extra packages.
+
+  Option A - Desktop app:   double-click  "Start Game.bat"
+                            (or double-click "Hub Builders.pyw")
+  Option B - Terminal:      python fullerton_drone_hub_builders.py
+                            (add --fast to skip the text delays)
+
+
+------------------------------------------------------------------------------
+3. HOW TO PLAY (quick start)
+------------------------------------------------------------------------------
+Type  next  any time and the game says what to do now. A fast first game:
+
+  5               <- at the Front Desk: drone size (or 65mm, 75mm, 3, 7)
+  freestyle       <- flight style (or race, long range)
+  go parts wall   <- walk there (also: east, e). The shelf appears.
+  2               <- buy part #2 (also: buy 2, or a word like "freestyle")
+  what is kv      <- explains any word you don't know
+  map             <- see the whole Hub
+  build           <- see your parts, weight, thrust and flight time
+  sell            <- out of money? list your parts, then: sell video
+  go solder station
+  inspect         <- the Mentor checks the build and explains any problems
+  solder          <- answer 5 bench questions
+  go test field
+  fly             <- maiden flight + scorecard
+
+The game understands natural typing: synonyms (launch, take off, assemble),
+number words (seventy five mm), letters for answers (b), part names, and it
+suggests a fix for typos ("Did you mean: look"). Mistyped commands cost nothing.
+
+
+------------------------------------------------------------------------------
+4. FILES
+------------------------------------------------------------------------------
+  fullerton_drone_hub_builders.py  The game: rooms, build math, Mentor checks,
+                                   flight and scoring. Start reading here.
+  hub_parts.py                     Every part and its numbers. Data only.
+  hub_lessons.py                   Room lessons, bench quiz, glossary. Text only.
+  hub_commands.py                  Understands what the player types.
+  Hub Builders.pyw                 Desktop window (Tkinter) that runs the game
+                                   with buttons and a live build-status panel.
+  test_game.py                     Automated tests (see section 10).
+  Start Game.bat                   One-click launcher for Windows.
+  assets\                          App icon.
+  README.md                        Command reference (Markdown).
+  ROADMAP.md                       Future phases (Webots simulator).
+  READ ME FIRST.txt                This file.
+
+Finished builds are saved to Documents\Fullerton Drone Hub Builds, not here,
+so this folder stays clean.
+
+
+------------------------------------------------------------------------------
+5. CODE GUIDE  -  fullerton_drone_hub_builders.py
+------------------------------------------------------------------------------
+Search (Ctrl+F) for the names below. They run top to bottom in this order.
+
+  Problem           A named tuple for what the Mentor finds: level (FATAL /
+                    RISK / WARN), message, why, story, chance.
+
+  class DroneHubGame
+    __init__()        Game state + the rooms dictionary (name, description,
+                      exits, and which part types each room sells).
+    calculate_stats() THE BUILD MATH:
+                        weight  = sum of all parts + battery grams
+                        thrust  = 4 motors x motor thrust x prop factor,
+                                  reduced if the battery has fewer cells
+                                  than the motors are rated for
+                        TWR     = thrust / weight
+                        flight time = usable battery Wh / flying watts
+                        battery sag = peak amps vs the pack's C rating
+    compatibility_problems()  Parts that don't match. Works on an unfinished
+                      build, so the game can warn you as you shop.
+    find_problems()   The full checklist: the above, plus performance.
+    arrive()          What you see entering a room: lesson, shelf, next step.
+    next_step()       Works out the very next thing the player should do.
+    part_lesson()     The explanation shown when you buy each kind of part.
+    learn()           Answers "what is kv" from the glossary.
+    pick_size(), pick_style()   The work order.
+    match_shelf(), find_shelf_item(), buy()   Buying by number or by name.
+    sell(), remove_part()   Returning parts for a full refund.
+    route_to(), move(), go()   Walking. route_to() is a breadth-first search,
+                      so "go solder station" takes the shortest path.
+    solder(), ask_bench_question()   The quiz. Bad answers become hidden risks.
+    fly()             Maiden flight: FATAL problems = did not fly; RISKs and
+                      bad bench answers roll random chances.
+    fly_race(), fly_freestyle(), fly_long_range()   Each style's story.
+    score_rows(), show_score()   Scorecard and "how to score higher".
+    save_build()      Saves the finished build as JSON for the simulator.
+    run_game()        THE MAIN LOOP: read a typed command -> normalize it ->
+                      handle_command(). Offers "fix it and fly again".
+    handle_command()  The if/elif chain that runs the right method.
+
+
+------------------------------------------------------------------------------
+6. CODE GUIDE  -  the other files
+------------------------------------------------------------------------------
+  hub_parts.py
+    part()            Helper that builds one part dictionary.
+    DRONE_SIZES, FLIGHT_STYLES   Budget and power numbers for each choice.
+    FRAMES, PROPS, MOTORS, STACKS, RECEIVERS, VIDEO, BATTERIES, EXTRAS
+                      The parts. CATALOG maps each build slot to its list.
+
+  hub_lessons.py
+    ROOM_LESSONS, SIZE_CHOICES, STYLE_CHOICES   Teaching text.
+    BENCH_QUESTIONS   Each answer is good/ok/bad, with a "why" for the question.
+    GLOSSARY          Every term, looked up by lookup_term().
+
+  hub_commands.py
+    COMMAND_ALIASES   Every command and the other words that mean it.
+    normalize_command()  Turns what was typed into one game command, for
+                      example "e" -> "go east", "what is kv?" -> "learn kv".
+    parse_size(), parse_style(), parse_answer()   Read a size, style, answer.
+    suggest_command(), suggest_term()   Find the closest match for a typo.
+
+  Hub Builders.pyw
+    ConsoleBridge     Replaces print() and input() so the text game runs inside
+                      the window, passing text through two queues.
+    HubBuildersApp    Builds the window. Buttons just send typed commands.
+    run_games()       Runs the game on a background thread.
+    pump_output()     Moves game text into the window every 30 ms.
+
+
+------------------------------------------------------------------------------
+7. PROGRAMMING CONCEPTS USED
+------------------------------------------------------------------------------
+  - Classes and objects (DroneHubGame, HubBuildersApp, ConsoleBridge)
+  - Dictionaries and lists as game data (rooms, parts catalog, questions)
+  - Separating data from logic (hub_parts and hub_lessons hold no game logic)
+  - A game loop with an if/elif command dispatcher
+  - Functions with parameters and return values; named tuples
+  - String processing and regular expressions (the command reader)
+  - Breadth-first search (route_to - walking to any room)
+  - Randomness for events (random.sample, random.random, shuffle)
+  - File output with JSON (save_build)
+  - GUI programming with Tkinter; threads and queues (desktop app)
+  - Modules and imports
+  - Automated testing with unittest (test_game.py)
+
+
+------------------------------------------------------------------------------
+8. HOW TO EXTEND IT
+------------------------------------------------------------------------------
+  Add a part:    add one part(...) line to the right list in hub_parts.py. It
+                 shows up in the shop for the drone sizes in its "cls".
+  Add a lesson:  add a dict to BENCH_QUESTIONS or an entry to GLOSSARY in
+                 hub_lessons.py.
+  Add a room:    add an entry to self.rooms in __init__ with "exits" (connect
+                 it from a neighbor too) and "shelves", plus a ROOM_LESSONS
+                 entry and a ROOM_NICKNAMES entry.
+  Add a command word:    add it to COMMAND_ALIASES in hub_commands.py.
+
+
+------------------------------------------------------------------------------
+9. WHAT'S NEXT (see ROADMAP.md)
+------------------------------------------------------------------------------
+Each finished build is already saved as JSON with its physical numbers (mass,
+motor KV, thrust per motor, prop size, battery, ESC amps, video latency). Later
+phases turn that into a drone in the Webots robot simulator, with a controller
+for each flight-stack type, so players can watch their build fly or fly it
+themselves with a real radio.
+
+
+------------------------------------------------------------------------------
+10. TESTING  -  test_game.py
+------------------------------------------------------------------------------
+Run:   python test_game.py      (takes a few seconds)
+
+  - Every combination of parts for every drone size and flight style
+    (about 94,000 builds): the build math never breaks and every Mentor
+    warning has a reason.
+  - 1,080 random builds fly the maiden flight and get a 0-100 score.
+  - Every part can be bought and sold by typing, in many different ways.
+  - Every word in every part name, and every glossary word, is understood.
+  - Every part and every bench question teaches something.
+  - Following the "next" hints leads from the Front Desk to the flight.
+  - A failed build can be fixed and flown again.
+  - 144 complete games are played start to finish through the real game loop,
+    typed the way a player would, for every size and style.
+
+==============================================================================

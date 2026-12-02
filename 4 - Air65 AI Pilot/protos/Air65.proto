@@ -1,0 +1,485 @@
+#VRML_SIM R2025a utf8
+# Author: Nicholas Stafford, built with Claude Code
+# BetaFPV Air65 1S tiny whoop (65 mm, ducted 31 mm 3-blade props), the real
+# drone the AI pilot will fly. Default numbers are the Air65 Racing (BetaFPV spec sheet):
+#   all-up mass 24.5 g = 17.3 g quad + ~7.2 g LAVA 1S 300 mAh LiHV pack (under the frame)
+#   65 mm wheelbase (motors at +-23 mm), 0702SE II 27000KV motors, GF 1219S 3-blade props
+#   Air brushless 5-in-1 FC/ESC, onboard ELRS 2.4G, onboard 5.8G VTX, C03 camera
+#   thrust = 7.56e-9 * w^2  (~31 g per motor at ~6300 rad/s = 60k RPM on a full
+#   4.2 V cell, vendor static test for an 0702 27000KV on a 1219 3-blade prop)
+#   drag torque = 4.5e-11 * w^2 (torque/thrust ~6 mm for a 31 mm prop)
+#   inertia estimated from parts: motors at the arms, ducts, battery underneath
+#   C03-style analog camera, tilt adjustable 25-50 deg on the V1 canopy
+# Looks: light-blue see-through ducts with guard feet, clear canopy hoops over the
+# black camera, white props, white ELRS antenna up the back, red FC board.
+# Motor speed limit, voltage sag, motor lag and the flight controller are
+# simulated by the air65_sim controller (Betaflight angle mode).
+# Motors use Betaflight Quad-X numbering, props-in:
+#   motor1 rear-right CW, motor2 front-right CCW, motor3 rear-left CCW, motor4 front-left CW
+# template language: javascript
+
+PROTO Air65 [
+  field SFVec3f    translation     0 0 0.02
+  field SFRotation rotation        0 0 1 0
+  field SFString   name            "Air65"
+  field SFString   controller      "air65_sim"
+  field MFString   controllerArgs  []
+  field SFString   window          "<generic>"
+  field SFBool     supervisor      TRUE
+  field SFFloat    cameraTilt      30         # deg up from level (Air65 V1 canopy: 25-50)
+  field SFFloat    mass            0.0245     # kg, all-up with a 300 mAh 1S pack
+  field SFColor    ductColor       0.45 0.75 0.95
+  field SFColor    canopyColor     0.95 0.97 1.0
+  field SFString   contactMaterial "whoop"
+]
+{
+  %<
+    const arm = 0.023;
+    const ct = 7.56e-9;
+    const cq = 4.5e-11;
+    const propZ = 0.008;
+    const propR = 0.0155;
+    const ductR = 0.0185;
+    const tilt = fields.cameraTilt.value * Math.PI / 180;
+    const motors = [
+      { name: 'motor1', x: -arm, y: -arm, spin: -1 },
+      { name: 'motor2', x: arm, y: -arm, spin: 1 },
+      { name: 'motor3', x: -arm, y: arm, spin: 1 },
+      { name: 'motor4', x: arm, y: arm, spin: -1 }
+    ];
+  >%
+  Robot {
+    translation IS translation
+    rotation IS rotation
+    name IS name
+    controller IS controller
+    controllerArgs IS controllerArgs
+    window IS window
+    supervisor IS supervisor
+    contactMaterial IS contactMaterial
+    children [
+      # Center plate (black) with the red flight controller board on it.
+      Shape {
+        appearance DEF BLACK PBRAppearance {
+          baseColor 0.04 0.04 0.05
+          roughness 0.5
+          metalness 0
+        }
+        geometry Box {
+          size 0.032 0.032 0.003
+        }
+      }
+      Pose {
+        translation 0 0 0.0045
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.55 0.07 0.07
+              roughness 0.4
+              metalness 0.2
+            }
+            geometry Box {
+              size 0.026 0.026 0.0015
+            }
+          }
+        ]
+      }
+      # Light-blue arms joining the ducts.
+      %< for (const a of [0.785398, -0.785398]) { >%
+      Pose {
+        translation 0 0 0.001
+        rotation 0 0 1 %<= a >%
+        children [
+          Shape {
+            appearance DEF DUCT PBRAppearance {
+              baseColor IS ductColor
+              transparency 0.35
+              roughness 0.3
+              metalness 0
+            }
+            geometry Box {
+              size 0.062 0.006 0.003
+            }
+          }
+        ]
+      }
+      %< } >%
+      %< for (const m of motors) { >%
+      Pose {
+        translation %<= m.x >% %<= m.y >% 0
+        children [
+          # duct: open tube, a lip on top, and a guard ring on three little feet underneath
+          Pose {
+            translation 0 0 0.004
+            children [
+              Shape {
+                appearance USE DUCT
+                geometry Cylinder {
+                  height 0.016
+                  radius %<= ductR >%
+                  top FALSE
+                  bottom FALSE
+                  subdivision 24
+                }
+              }
+            ]
+          }
+          Pose {
+            translation 0 0 0.0125
+            children [
+              Shape {
+                appearance USE DUCT
+                geometry Cylinder {
+                  height 0.0015
+                  radius %<= ductR + 0.0012 >%
+                  top FALSE
+                  bottom FALSE
+                  subdivision 24
+                }
+              }
+            ]
+          }
+          Pose {
+            translation 0 0 -0.0105
+            children [
+              Shape {
+                appearance USE DUCT
+                geometry Cylinder {
+                  height 0.0015
+                  radius %<= ductR - 0.002 >%
+                  top FALSE
+                  bottom FALSE
+                  subdivision 20
+                }
+              }
+            ]
+          }
+          %< for (let k = 0; k < 3; k++) { const ang = k * 2.094395 + 0.5; >%
+          Pose {
+            translation %<= (ductR - 0.001) * Math.cos(ang) >% %<= (ductR - 0.001) * Math.sin(ang) >% -0.0075
+            children [
+              Shape {
+                appearance USE DUCT
+                geometry Box {
+                  size 0.0025 0.0025 0.007
+                }
+              }
+            ]
+          }
+          %< } >%
+          # motor: black base, silver bell
+          Pose {
+            translation 0 0 0.0015
+            children [
+              Shape {
+                appearance USE BLACK
+                geometry Cylinder {
+                  height 0.003
+                  radius 0.005
+                  subdivision 12
+                }
+              }
+            ]
+          }
+          Pose {
+            translation 0 0 0.005
+            children [
+              Shape {
+                appearance PBRAppearance {
+                  baseColor 0.75 0.75 0.78
+                  roughness 0.25
+                  metalness 0.9
+                }
+                geometry Cylinder {
+                  height 0.004
+                  radius 0.0045
+                  subdivision 12
+                }
+              }
+            ]
+          }
+        ]
+      }
+      %< } >%
+      # Clear canopy: a hoop over the camera at the front, one at the back, and a spine.
+      %< for (const hx of [0.012, -0.011]) { >%
+      %< for (const py of [0.0115, -0.0115]) { >%
+      Pose {
+        translation %<= hx >% %<= py >% 0.011
+        children [
+          Shape {
+            appearance DEF CANOPY PBRAppearance {
+              baseColor IS canopyColor
+              transparency 0.45
+              roughness 0.15
+              metalness 0
+            }
+            geometry Box {
+              size 0.003 0.0025 0.016
+            }
+          }
+        ]
+      }
+      %< } >%
+      Pose {
+        translation %<= hx >% 0 0.0195
+        children [
+          Shape {
+            appearance USE CANOPY
+            geometry Box {
+              size 0.003 0.0255 0.0025
+            }
+          }
+        ]
+      }
+      %< } >%
+      Pose {
+        translation 0.0005 0 0.0205
+        children [
+          Shape {
+            appearance USE CANOPY
+            geometry Box {
+              size 0.026 0.004 0.002
+            }
+          }
+        ]
+      }
+      # Black C03-style camera, tilted up, between the front hoops.
+      Pose {
+        translation 0.014 0 0.012
+        rotation 0 1 0 %<= -tilt >%
+        children [
+          Shape {
+            appearance USE BLACK
+            geometry Box {
+              size 0.011 0.012 0.012
+            }
+          }
+          Pose {
+            translation 0.0075 0 0
+            rotation 0 1 0 1.570796
+            children [
+              Shape {
+                appearance PBRAppearance {
+                  baseColor 0.02 0.02 0.02
+                  roughness 0.2
+                  metalness 0.5
+                }
+                geometry Cylinder {
+                  height 0.005
+                  radius 0.0042
+                  subdivision 14
+                }
+              }
+              Pose {
+                translation 0 0 0.0026
+                children [
+                  Shape {
+                    appearance PBRAppearance {
+                      baseColor 0.1 0.15 0.35
+                      emissiveColor 0.08 0.12 0.3
+                      roughness 0.05
+                      metalness 0
+                    }
+                    geometry Cylinder {
+                      height 0.0004
+                      radius 0.003
+                      subdivision 14
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+      # White ELRS antenna sticking up the back.
+      Pose {
+        translation -0.016 0.004 0.026
+        rotation 0 1 0 -0.35
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.95 0.95 0.95
+              roughness 0.5
+              metalness 0
+            }
+            geometry Cylinder {
+              height 0.032
+              radius 0.0008
+              subdivision 6
+            }
+          }
+        ]
+      }
+      # BT2.0 300 mAh 1S battery, slid in under the frame.
+      Pose {
+        translation -0.002 0 -0.006
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.9 0.9 0.9
+              roughness 0.6
+              metalness 0
+            }
+            geometry Box {
+              size 0.045 0.012 0.007
+            }
+          }
+          Pose {
+            translation 0 0 -0.0036
+            children [
+              Shape {
+                appearance PBRAppearance {
+                  baseColor 0.1 0.35 0.8
+                  roughness 0.6
+                  metalness 0
+                }
+                geometry Box {
+                  size 0.03 0.0122 0.0004
+                }
+              }
+            ]
+          }
+        ]
+      }
+      Pose {
+        translation 0.022 0 0.012
+        rotation 0 1 0 %<= -tilt >%
+        children [
+          # C03-style analog FPV camera (picture is 720x480 NTSC, captured at 640x480).
+          Camera {
+            name "camera"
+            fieldOfView 2.0
+            width 640
+            height 480
+            near 0.01
+          }
+        ]
+      }
+      # What the AI pilot on the laptop sees (delayed, noisy analog video + its detections).
+      Display {
+        name "vision"
+        width 400
+        height 300
+      }
+      Gyro {
+        name "gyro"
+      }
+      InertialUnit {
+        name "inertial unit"
+      }
+      Accelerometer {
+        name "accelerometer"
+      }
+      # Simulation plumbing only: frames from the ground camera (GroundCam.proto) reach
+      # the laptop-side code through here in ground-camera mode.
+      Receiver {
+        name "receiver"
+        type "serial"
+        channel 3
+        bufferSize -1
+      }
+      %< for (const m of motors) { >%
+      Propeller {
+        shaftAxis 0 0 1
+        centerOfThrust %<= m.x >% %<= m.y >% %<= propZ >%
+        thrustConstants %<= m.spin * ct >% 0
+        torqueConstants %<= cq >% 0
+        fastHelixThreshold 300
+        device RotationalMotor {
+          name "%<= m.name >%"
+          maxVelocity 8000
+          # Webots caps a propeller motor's spin-up rate at maxTorque; the
+          # controller models the real ~15 ms motor lag itself.
+          maxTorque 100000
+          acceleration 1000000
+        }
+        fastHelix Solid {
+          translation %<= m.x >% %<= m.y >% %<= propZ >%
+          children [
+            Shape {
+              appearance PBRAppearance {
+                baseColor 0.95 0.95 1
+                transparency 0.75
+                roughness 0.5
+                metalness 0
+              }
+              geometry Cylinder {
+                height 0.001
+                radius %<= propR >%
+                side FALSE
+                subdivision 16
+              }
+            }
+          ]
+        }
+        slowHelix Solid {
+          translation %<= m.x >% %<= m.y >% %<= propZ >%
+          children [
+            %< for (let k = 0; k < 3; k++) { >%
+            Pose {
+              rotation 0 0 1 %<= k * 2.094395 >%
+              children [
+                Pose {
+                  translation 0.008 0 0
+                  rotation 1 0 0 0.3
+                  children [
+                    Shape {
+                      appearance PBRAppearance {
+                        baseColor 0.95 0.95 1
+                        transparency 0.2
+                        roughness 0.4
+                        metalness 0
+                      }
+                      geometry Box {
+                        size 0.014 0.0045 0.0006
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+            %< } >%
+          ]
+        }
+      }
+      %< } >%
+    ]
+    boundingObject Group {
+      children [
+        Pose {
+          translation 0 0 0.006
+          children [
+            Box {
+              size 0.04 0.024 0.016
+            }
+          ]
+        }
+        %< for (const m of motors) { >%
+        # ducts down to the guard feet (it sits on those)
+        Pose {
+          translation %<= m.x >% %<= m.y >% 0.0005
+          children [
+            Cylinder {
+              height 0.0235
+              radius %<= ductR + 0.0005 >%
+            }
+          ]
+        }
+        %< } >%
+      ]
+    }
+    physics Physics {
+      density -1
+      mass IS mass
+      centerOfMass [
+        0 0 0.001
+      ]
+      inertiaMatrix [
+        8.0e-6 9.0e-6 1.5e-5
+        0 0 0
+      ]
+    }
+  }
+}

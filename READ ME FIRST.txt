@@ -1,0 +1,56 @@
+NICHOLAS STAFFORD - DRONE PROJECTS
+===================================
+Author: Nicholas Stafford (built with Claude Code, Anthropic's AI coding assistant)
+Copyright (c) 2026 Nicholas Stafford. All rights reserved. Shared for academic review: you may read the code and
+run the programs; copying, changing or redistributing the code needs Nicholas Stafford's written permission.
+
+Four projects, each in its own folder with its own guide. Windows 10/11 64-bit.
+Unzip the whole folder onto the PC first (programs start faster and work properly from a local folder).
+
+
+1. AI GRAND PRIX PRACTICE  -  autonomous drone racing simulator (Webots)
+--------------------------------------------------------------------------
+What: a 7-inch race drone flies an unknown 15-gate course entirely on its own, with no GPS and no map:
+      lap 1 it finds the gates with its camera and maps them, then it races and gets faster every lap.
+Run:  1. Install Webots R2025a (https://cyberbotics.com) and Python 3 (tick "Add python.exe to PATH").
+      2. Double-click  "1 - AI Grand Prix Practice\Start Race.bat"  (it offers to install numpy + opencv-python).
+      3. Watch the race and the drone-camera window; a RACE REPORT prints in the Webots console at the end.
+Read: "1 - AI Grand Prix Practice\README.md", then controllers\race_controller\
+      (race_controller.py = race logic and flight control, gate_detector.py = vision, ekf.py = state estimation).
+Notes: AI_GRAND_PRIX_PRACTICE_NOTES.md (design notes) and AIGP_SPEC_AND_TEAMS.md (the real AI Grand Prix
+      qualifier spec, what the qualifying teams did, and how this simulator compares - with sources).
+
+
+2. FULLERTON DRONE HUB BUILDERS  -  FPV drone-building teaching game
+---------------------------------------------------------------------
+What: a word game that teaches how to build an FPV drone: pick parts room by room, get each part
+      explained with its real numbers, solder it on the bench, then fly it and get a score.
+Run:  1. Python 3 (tick "Add python.exe to PATH") - nothing else to install.
+      2. Double-click  "2 - Fullerton Drone Hub Builders\Start Game.bat".
+Read: "2 - Fullerton Drone Hub Builders\READ ME FIRST.txt" and README.md; the game is in
+      fullerton_drone_hub_builders.py (rooms, parts and lessons in hub_parts.py / hub_lessons.py / hub_commands.py).
+Notes: ROADMAP.md (where the game is headed); test_game.py has the automated tests.
+
+
+3. TELLO PROJECT SIM  -  DJI Tello EDU control station, autonomous racer and simulator
+-----------------------------------------------------------------------------------
+What: a desktop app that flies a DJI Tello EDU through gates on its own (computer vision), with a built-in
+      simulator so it can be seen working without a drone.
+Run:  Nothing to install - it carries its own Python and AI models (that is why this zip is large).
+      1. Double-click  "3 - Tello Project Sim\START HORUS SKYWORKS.bat".
+      2. MAIN MENU -> SIMULATOR -> RACE GO to watch the autonomous racer fly the gates.
+         Keys: SPACE = kill motors, L = land, H = hover. The mouse works on every button.
+Read: "3 - Tello Project Sim\CODE\CODE_GUIDE.md" (what to read first) and CODE\README.md.
+      The code to read is in CODE\ (the "program" folder is the same app plus its bundled Python - no need to open it).
+Notes: CODE\CHANGES.md (development history), CODE\CONTROLS.md, CODE\RACE_DAY.md, CODE\VIRTUAL_RACE.md.
+
+
+4. AIR65 AI PILOT  -  an AI that flies a real BetaFPV Air65 tiny-whoop through its FPV video (+ simulator)
+---------------------------------------------------------------------------------------------------------
+What: the laptop becomes the pilot: it watches the drone's analog FPV video, finds the gates and moves the radio's
+      sticks through an Arduino. The simulator shows the same AI flying a simulated Air65 through 6 gates.
+Run:  1. Install Webots R2025a (https://cyberbotics.com) and Python 3 (tick "Add python.exe to PATH").
+      2. Double-click  "4 - Air65 AI Pilot\1 - Watch the AI fly (simulator).bat".
+      (Steps 2-6 in that folder are for the real drone + Arduino + radio - not needed to see it work.)
+Read: "4 - Air65 AI Pilot\READ ME FIRST.md", then pilot\ (the AI pilot) and controllers\ (the simulator side).
+Notes: NOTES.md (developer notes), HOW TO CONNECT EVERYTHING.md (the real hardware).

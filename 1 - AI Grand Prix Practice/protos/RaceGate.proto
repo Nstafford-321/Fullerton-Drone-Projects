@@ -1,0 +1,140 @@
+#VRML_SIM R2025a utf8
+# Author: Nicholas Stafford, built with Claude Code
+# Copyright (c) 2026 Nicholas Stafford. All rights reserved. Shared for academic review only -
+# do not copy, modify, redistribute or reuse without written permission.
+# Autonomous-racing gate in the style of the A2RL / DCL and AI Grand Prix tracks
+# (plain panels, no sponsor logos). Fly through along the local +X axis. Every
+# panel has its own collision box, so clipping the frame is a real impact.
+#
+# style "a2rl":   square, 1.5 m inner opening, 2.7 m outer frame, royal-blue
+#                 panels with glowing edge strips (A2RL Drone Championship size).
+# style "aigp":   same size, orange frame with a white inner border
+#                 (AI Grand Prix practice look).
+# style "double": one tall blue panel with two stacked 1.5 m openings, like the
+#                 A2RL double gate. "maneuver" sets how the race flies it:
+#                 "helix"  - top opening, tight turn around the side panel, bottom opening (same direction)
+#                 "splitS" - top opening, half loop down, back through the bottom opening the other way
+# template language: javascript
+
+PROTO RaceGate [
+  field SFVec3f    translation     0 0 0
+  field SFRotation rotation        0 0 1 0
+  field SFString   name            "race gate"
+  field SFInt32    number          1          # race order, 1 = start/finish gate
+  field SFString   style           "a2rl"     # "a2rl", "aigp" or "double"
+  field SFString   maneuver        "helix"    # double only: "helix" or "splitS"
+  field SFString   helixSide       "right"    # double helix: turn toward local "left" (+Y) or "right" (-Y)
+  field SFColor    panelColor      0.08 0.12 0.62
+  field SFColor    glowColor       0.55 0.2 1.0
+  field SFString   contactMaterial "gate"
+]
+{
+  %<
+    const style = fields.style.value;
+    const inner = 1.5, frame = 0.6, depth = 0.25, outer = inner + 2 * frame;
+    const middle = 0.6;                       // bar between the two openings of a double gate
+    const openings = style === 'double' ? 2 : 1;
+    const totalH = 2 * frame + openings * inner + (openings - 1) * middle;
+    const sideY = inner / 2 + frame / 2;
+    const parts = [];                         // [name, y, z, sizeY, sizeZ]
+    parts.push(['LEFT', sideY, totalH / 2, frame, totalH]);
+    parts.push(['RIGHT', -sideY, totalH / 2, frame, totalH]);
+    parts.push(['BOTTOM', 0, frame / 2, inner, frame]);
+    parts.push(['TOP', 0, totalH - frame / 2, inner, frame]);
+    if (openings === 2)
+      parts.push(['MIDDLE', 0, frame + inner + middle / 2, inner, middle]);
+    const holes = [];                         // opening centers (z)
+    holes.push(frame + inner / 2);
+    if (openings === 2)
+      holes.push(frame + inner + middle + inner / 2);
+    const orange = style === 'aigp';
+  >%
+  Solid {
+    translation IS translation
+    rotation IS rotation
+    name IS name
+    contactMaterial IS contactMaterial
+    children [
+      %< for (const p of parts) { >%
+      DEF %<= p[0] >% Pose {
+        translation 0 %<= p[1] >% %<= p[2] >%
+        children [
+          Shape {
+            appearance PBRAppearance {
+              %< if (orange) { >%
+              baseColor 1 0.33 0.05
+              emissiveColor 1 0.3 0.05
+              emissiveIntensity 0.25
+              %< } else { >%
+              baseColor IS panelColor
+              emissiveColor IS panelColor
+              emissiveIntensity 0.3
+              %< } >%
+              roughness 0.6
+              metalness 0
+            }
+            geometry Box {
+              size %<= depth >% %<= p[3] >% %<= p[4] >%
+            }
+          }
+        ]
+      }
+      %< } >%
+      %< for (const z of holes) { >%
+      %< for (const x of [-depth / 2 - 0.006, depth / 2 + 0.006]) { >%
+      %< const strips = [[inner / 2 + 0.025, z, 0.05, inner + 0.1], [-(inner / 2 + 0.025), z, 0.05, inner + 0.1],
+                         [0, z + inner / 2 + 0.025, inner + 0.1, 0.05], [0, z - inner / 2 - 0.025, inner + 0.1, 0.05]]; >%
+      %< for (const s of strips) { >%
+      Pose {
+        translation %<= x >% %<= s[0] >% %<= s[1] >%
+        children [
+          Shape {
+            appearance PBRAppearance {
+              %< if (orange) { >%
+              baseColor 1 1 1
+              emissiveColor 1 1 1
+              emissiveIntensity 1.2
+              %< } else { >%
+              baseColor IS glowColor
+              emissiveColor IS glowColor
+              emissiveIntensity 3
+              %< } >%
+              roughness 0.3
+              metalness 0
+            }
+            geometry Box {
+              size 0.01 %<= s[2] >% %<= s[3] >%
+            }
+          }
+        ]
+      }
+      %< } >%
+      %< } >%
+      %< } >%
+      %< for (const y of [sideY, -sideY]) { >%
+      Pose {
+        translation 0 %<= y >% 0.02
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.08 0.08 0.1
+              roughness 0.8
+              metalness 0.2
+            }
+            geometry Box {
+              size 0.9 %<= frame + 0.1 >% 0.04
+            }
+          }
+        ]
+      }
+      %< } >%
+    ]
+    boundingObject Group {
+      children [
+        %< for (const p of parts) { >%
+        USE %<= p[0] >%
+        %< } >%
+      ]
+    }
+  }
+}

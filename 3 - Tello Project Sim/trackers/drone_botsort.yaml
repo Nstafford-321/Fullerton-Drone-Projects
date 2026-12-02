@@ -1,0 +1,14 @@
+# BoT-SORT tuned for a FLYING camera (Tello): global motion compensation on, longer memory.
+# Docs: https://docs.ultralytics.com/modes/track
+tracker_type: botsort
+track_high_thresh: 0.3      # first-stage match (Tello video is soft: keep it low)
+track_low_thresh: 0.1       # second stage: low-score boxes (blur, partly hidden people) keep their id
+new_track_thresh: 0.4       # a new id only for a confident box (fewer phantom ids)
+track_buffer: 60            # ~4 s at 15 Hz: a person behind a pillar / out of frame during a turn keeps their id
+match_thresh: 0.8
+fuse_score: True
+gmc_method: sparseOptFlow   # camera-motion compensation: the drone yaws / pitches - this keeps ids through turns
+proximity_thresh: 0.5
+appearance_thresh: 0.8
+with_reid: False            # True + model needs more CPU; face ID handles "which teammate" already
+model: auto

@@ -1,0 +1,16 @@
+djitellopy>=2.5
+opencv-contrib-python>=4.9   # vision: gate corners, PnP, ArUco
+ultralytics>=8.4             # YOLO gate / object models
+openvino>=2024.0             # fast YOLO + Depth Anything V2 (obstacle sensing) on a laptop CPU
+mediapipe>=0.10              # hand gestures (off by default)
+numpy
+lap                          # ByteTrack gate IDs (ultralytics tracker)
+rich                         # colour dashboard in the terminal
+pynput                       # smooth held-key manual flying
+pygame-ce                    # PS4 / PS5 / Xbox / Switch controllers
+moderngl                     # simulator 3D renderer (GPU)
+matplotlib                   # race charts in the flight reports
+av                           # Tello video decoding (djitellopy)
+pillow
+psutil
+pytest
