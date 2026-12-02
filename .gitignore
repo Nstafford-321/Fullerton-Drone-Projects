@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+logs/
+backups/
+.pytest_cache/
+*secret*
+.claude/
+runs/
+DATA/
+datasets/
+sim_reports/
+1 - AI Grand Prix Practice/Dev Work/

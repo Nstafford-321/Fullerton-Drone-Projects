@@ -4,8 +4,11 @@ Author: Nicholas Stafford (built with Claude Code, Anthropic's AI coding assista
 Copyright (c) 2026 Nicholas Stafford. All rights reserved. Shared for academic review: you may read the code and
 run the programs; copying, changing or redistributing the code needs Nicholas Stafford's written permission.
 
+WORK IN PROGRESS: all four projects are still being actively developed, so some features are unfinished or still
+being tuned. Any thoughts or feedback are very welcome.
+
 Four projects, each in its own folder with its own guide. Windows 10/11 64-bit.
-Unzip the whole folder onto the PC first (programs start faster and work properly from a local folder).
+Download everything from GitHub with the green "Code -> Download ZIP" button and unzip it onto the PC first.
 
 
 1. AI GRAND PRIX PRACTICE  -  autonomous drone racing simulator (Webots)
@@ -36,13 +39,14 @@ Notes: ROADMAP.md (where the game is headed); test_game.py has the automated tes
 -----------------------------------------------------------------------------------
 What: a desktop app that flies a DJI Tello EDU through gates on its own (computer vision), with a built-in
       simulator so it can be seen working without a drone.
-Run:  Nothing to install - it carries its own Python and AI models (that is why this zip is large).
-      1. Double-click  "3 - Tello Project Sim\START.bat".
-      2. MAIN MENU -> SIMULATOR -> RACE GO to watch the autonomous racer fly the gates.
+Run:  1. Install Python 3.12 or newer (tick "Add python.exe to PATH").
+      2. Open a terminal in the "3 - Tello Project Sim" folder and run:
+            pip install -r requirements.txt
+            python tello_master.py --sim
+      3. MAIN MENU -> SIMULATOR -> RACE GO to watch the autonomous racer fly the gates.
          Keys: SPACE = kill motors, L = land, H = hover. The mouse works on every button.
-Read: "3 - Tello Project Sim\CODE\CODE_GUIDE.md" (what to read first) and CODE\README.md.
-      The code to read is in CODE\ (the "program" folder is the same app plus its bundled Python - no need to open it).
-Notes: CODE\CHANGES.md (development history), CODE\CONTROLS.md, CODE\RACE_DAY.md, CODE\VIRTUAL_RACE.md.
+Read: "3 - Tello Project Sim\CODE_GUIDE.md" (what to read first) and README.md.
+Notes: CHANGES.md (development history), CONTROLS.md, RACE_DAY.md, VIRTUAL_RACE.md.
 
 
 4. AIR65 AI PILOT  -  an AI that flies a real BetaFPV Air65 tiny-whoop through its FPV video (+ simulator)
